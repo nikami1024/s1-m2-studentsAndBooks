@@ -11,7 +11,7 @@ public class Main {
         String fileLine;
         String[] inputArray = new String[48]; 
         int indx = 0;
-        List<Student> students = new ArrayList<Student>();
+        List<Student> students = new ArrayList<>();
 
         // read the input file
         try (BufferedReader reader = new BufferedReader(new FileReader("input.txt")))
@@ -33,16 +33,16 @@ public class Main {
         indx = 0;
 
         //parsing lines for students and books
-        for (int i = 0; i < inputArray.length; i++) {
+        for (String s : inputArray) {
             // empty line
-            if (inputArray[i].isEmpty()) {
+            if (s.isEmpty()) {
                 indx = 0;
                 continue;
             }
 
             // line with student info
             if (indx == 0) {
-                String[] stLine = inputArray[i].split("; ");
+                String[] stLine = s.split("; ");
                 String stName = stLine[0];
                 Date stBirthDate = Date.valueOf(stLine[1]);
                 StudentGroups stGroupCode = StudentGroups.FREE;
@@ -61,7 +61,7 @@ public class Main {
 
             // line with book info
             if (indx >= 1) {
-                String[] bookLine = inputArray[i].split("; ");
+                String[] bookLine = s.split("; ");
                 String bookTitle = bookLine[0];
                 String bookAuthors = bookLine[1];
                 Year bookReleaseYear = Year.parse(bookLine[2]);
