@@ -1,38 +1,22 @@
-import java.io.BufferedReader;
-import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Date;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    public static void main(String[] args) {
-        String fileLine;
-        String[] inputArray = new String[48]; 
+    public static void main(String[] args) throws IOException {
         int indx = 0;
         List<Student> students = new ArrayList<>();
 
-        // read the input file
-        try (BufferedReader reader = new BufferedReader(new FileReader("input.txt")))
-        {
-            fileLine = reader.readLine();
-            while (fileLine != null)
-            {
-                inputArray[indx] = fileLine;
-                fileLine = reader.readLine();
-                indx++;
-            }
-        }
-        catch (IOException e)
-        {
-            System.out.println(e.getMessage());
-        }
+        // reading the input file
+        Path path = Path.of("input.txt");
+        List<String> inputArray = Files.readAllLines(path, StandardCharsets.UTF_8);
 
-        // reset index for reusing
-        indx = 0;
-
-        //parsing lines for students and books
+        // parsing lines for students and books
         for (String s : inputArray) {
             // empty line
             if (s.isEmpty()) {
@@ -47,9 +31,11 @@ public class Main {
                 Date stBirthDate = Date.valueOf(stLine[1]);
                 StudentGroups stGroupCode = StudentGroups.FREE;
 
-                for (StudentGroups stGroup : StudentGroups.values()) {
-                    if (stLine[2].equals(stGroup.getGroupName())) {
-                        stGroupCode = stGroup;
+                if (stLine.length > 2) {
+                    for (StudentGroups stGroup : StudentGroups.values()) {
+                        if (stLine[2].equals(stGroup.getGroupName())) {
+                            stGroupCode = stGroup;
+                        }
                     }
                 }
 
@@ -73,10 +59,40 @@ public class Main {
             }
         }
 
-        System.out.println("Студенты:");
+        // nice and good-looking output of initial data
+        System.out.println("Исходные данные\n\uD83C\uDF93 Студенты и их книги:\n");
         for (Student student : students) {
             System.out.println(student.toString());
+            for (Book stBook : student.getBooks()) {
+                System.out.println("\uD83D\uDCDA " + stBook.toString());
+            }
         }
+        System.out.println("\n=====================================\n");
+
+        // The Single Stream
+        students.stream()
+                // checking that each student have enough books
+                .peek(e -> {
+                    if (e.getBooks() == null || e.getBooks().size() < 5) {
+                        throw new IllegalArgumentException(
+                                "У студента " + e.getName() + " меньше 5 книг - всего "
+                                        + (e.getBooks() == null ? "null" : e.getBooks().size()) + " шт.");
+                    }
+                })
+                .peek(System.out::println)
+                .flatMap(s -> s.getBooks().stream())
+                .distinct()
+                // sorting books from thick to thin
+                .sorted((a,b) -> b.getPages() - a.getPages())
+                .filter(b -> b.getReleaseYear().getValue() > 2000)
+                .limit(3)
+                .map(Book::getReleaseYear)
+                // short circuit is here
+                .findFirst()
+                .ifPresentOrElse(
+                        releaseYear -> System.out.println("\nГод выпуска найденной книги: " + releaseYear),
+                        () -> System.out.println("\nИскомая книга отсутствует")
+                );
 
     }
 }

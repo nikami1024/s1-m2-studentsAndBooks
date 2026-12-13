@@ -1,4 +1,5 @@
 import java.time.Year;
+import java.util.Objects;
 
 public class Book {
     public String title;
@@ -13,18 +14,31 @@ public class Book {
         this.pages = pages;
     }
 
+    public int getPages() {
+        return pages;
+    }
+
+    public Year getReleaseYear() {
+        return releaseYear;
+    }
+
     @Override
     public String toString() {
-        return title + " (" + authors + ", " + releaseYear + ", " + pages + " стр.)";
+        return title + " (" + authors + ", " + releaseYear + " г., " + pages + " стр.)";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Book book = (Book) o;
+        return pages == book.pages
+                && Objects.equals(title, book.title)
+                && Objects.equals(authors, book.authors)
+                && Objects.equals(releaseYear, book.releaseYear);
     }
 
     @Override
     public int hashCode() {
-        return super.hashCode();
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        return super.equals(obj);
+        return Objects.hash(title, authors, releaseYear, pages);
     }
 }
