@@ -1,14 +1,21 @@
 import java.time.Year;
 
 public class Book {
-    public String bookTitle;
-    public String bookAuthors;
-    public Year bookReleaseYear;
+    public String title;
+    public String authors;
+    public Year releaseYear;
     public int pages;
+
+    public Book(String title, String authors, Year releaseYear, int pages) {
+        this.title = title;
+        this.authors = authors;
+        this.releaseYear = releaseYear;
+        this.pages = pages;
+    }
 
     @Override
     public String toString() {
-        return bookTitle + " (" + bookAuthors + ", " + bookReleaseYear + ", " + pages + " стр.)";
+        return title + " (" + authors + ", " + releaseYear + ", " + pages + " стр.)";
     }
 
     @Override
